@@ -1768,6 +1768,16 @@
         function cvTr(v) {
             return S.units === "metric" ? v * KM : v;
         }
+        /* Values as shown: one unit, or "mi \u00b7 km" when the units switch is on Both */
+        function dTr(v) {
+            return S.units === "both" ? fmtN(v) + " \u00b7 " + fmtN(v * KM) : fmtN(cvTr(v));
+        }
+        function d10k(v) {
+            return S.units === "both" ? fmtN(v) + " \u00b7 " + fmtN(v * KM) : fmtN(cv10k(v));
+        }
+        function dCap(v) {
+            return S.units === "both" ? fmtN(v) + " \u00b7 " + fmtN(v / KM) : fmtN(cvCap(v));
+        }
         function firstName(c) {
             return c.split(",")[0];
         }
@@ -1874,9 +1884,9 @@
             (t ? '<span class="tier">' + t.label + '</span>' : "") + '</div>' +
             '<div class="hl-stats">' +
             '<div><div class="k">Population</div><div class="v">' + d.population.toLocaleString() + '</div></div>' +
-            '<div><div class="k">Trail ' + L.trail + '</div><div class="v">' + fmtN(cvTr(d.trails)) + '</div></div>' +
-            '<div><div class="k">' + L.per10k + '</div><div class="v" style="color:var(--blue)">' + fmtN(cv10k(d.milesper10k)) + '</div></div>' +
-            '<div><div class="k">' + L.perCap + '</div><div class="v" style="color:var(--indigo)">' + fmtN(cvCap(d.popPerMile)) + '</div></div>' +
+            '<div><div class="k">Trail ' + L.trail + '</div><div class="v">' + dTr(d.trails) + '</div></div>' +
+            '<div><div class="k">' + L.per10k + '</div><div class="v" style="color:var(--blue)">' + d10k(d.milesper10k) + '</div></div>' +
+            '<div><div class="k">' + L.perCap + '</div><div class="v" style="color:var(--indigo)">' + dCap(d.popPerMile) + '</div></div>' +
             '</div></div>';
         }
 
@@ -2070,7 +2080,7 @@
                 var tv = yMax / ySteps * yi,
                     yy = Y(tv);
                 svg += '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="var(--grid)" stroke-dasharray="3 3"/>';
-                svg += '<text x="' + (padL - 7) + '" y="' + (yy + 3) + '" text-anchor="end" font-size="10" fill="var(--dim)">' + Math.round(tv) + '</text>';
+                svg += '<text x="' + (padL - 7) + '" y="' + (yy + 3) + '" text-anchor="end" font-size="10" fill="var(--dim)">' + Math.round(cvTr(tv)) + '</text>';
             }
             // x ticks (decades)
             [100, 1000, 10000, 100000, 1000000].forEach(function(t) {
@@ -2082,7 +2092,7 @@
             });
             // axis labels
             svg += '<text x="' + ((padL + W - padR) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="var(--dim)">Population (log scale)</text>';
-            svg += '<text x="14" y="' + ((padT + H - padB) / 2) + '" text-anchor="middle" font-size="10" fill="var(--dim)" transform="rotate(-90 14 ' + ((padT + H - padB) / 2) + ')">Trail Miles</text>';
+            svg += '<text x="14" y="' + ((padT + H - padB) / 2) + '" text-anchor="middle" font-size="10" fill="var(--dim)" transform="rotate(-90 14 ' + ((padT + H - padB) / 2) + ')">Trail ' + (S.units === "metric" ? "Kilometers" : "Miles") + '</text>';
             // trend line
             var pts = [];
             for (var s = 0; s <= 40; s++) {
@@ -2112,7 +2122,7 @@
                     if (!d)
                         return;
                     var L = UL[S.units];
-                    $("scDetail").innerHTML = '<strong style="color:' + (d.city === S.highlight ? "var(--orange)" : "var(--text)") + '">' + esc(d.city) + '</strong> &middot; Pop ' + d.population.toLocaleString() + ' &middot; ' + d.trails + ' mi trail &middot; ' + L.per10k + ': ' + fmtN(cv10k(d.milesper10k)) + ' &middot; ' + L.perCap + ': ' + fmtN(cvCap(d.popPerMile));
+                    $("scDetail").innerHTML = '<strong style="color:' + (d.city === S.highlight ? "var(--orange)" : "var(--text)") + '">' + esc(d.city) + '</strong> &middot; Pop ' + d.population.toLocaleString() + ' &middot; ' + dTr(d.trails) + ' ' + L.trail + ' trail &middot; ' + L.per10k + ': ' + d10k(d.milesper10k) + ' &middot; ' + L.perCap + ': ' + dCap(d.popPerMile);
                 };
                 c.addEventListener("click", show);
                 c.addEventListener("mouseenter", show);
@@ -2222,7 +2232,7 @@
                     if (!d)
                         return;
                     var L = UL[S.units];
-                    $("mapDetail").innerHTML = '<strong style="color:' + (d.city === S.highlight ? "var(--orange)" : "var(--text)") + '">' + esc(d.city) + '</strong> &middot; Pop ' + d.population.toLocaleString() + ' &middot; ' + fmtN(cvTr(d.trails)) + ' ' + L.trail + ' trail &middot; ' + L.per10k + ': ' + fmtN(cv10k(d.milesper10k));
+                    $("mapDetail").innerHTML = '<strong style="color:' + (d.city === S.highlight ? "var(--orange)" : "var(--text)") + '">' + esc(d.city) + '</strong> &middot; Pop ' + d.population.toLocaleString() + ' &middot; ' + dTr(d.trails) + ' ' + L.trail + ' trail &middot; ' + L.per10k + ': ' + d10k(d.milesper10k);
                 };
                 c.addEventListener("click", show);
                 c.addEventListener("mouseenter", show);
@@ -2459,7 +2469,7 @@
                 '<td class="num" style="color:' + c10k + '">' + cell10k(r.milesper10k) + '</td>' +
                 '<td class="num" style="color:' + cPop + '">' + cellCap(r.popPerMile) + '</td>' +
                 '<td class="num" style="color:' + cDen + '">' + (r.trailsPerSqMi != null ? fmtN(r.trailsPerSqMi) : "\u2014") + '</td>' +
-                '<td class="num" style="color:' + cGrw + '">' + (r.milesAdded5yr != null ? "+" + r.milesAdded5yr + " mi" : "\u2014") + '</td></tr>';
+                '<td class="num" style="color:' + cGrw + '">' + (r.milesAdded5yr != null ? "+" + fmtN(cvTr(r.milesAdded5yr)) + (S.units === "metric" ? " km" : " mi") : "\u2014") + '</td></tr>';
             }).join("");
         }
 
@@ -2484,6 +2494,12 @@
                 p.set("theme", S.theme);
                 if (S.activeTiers.length)
                     p.set("tiers", S.activeTiers.join(","));
+                /* Cities added by hand travel in the link too: name, population, trail miles, area, 5-year miles */
+                var added = S.locs.slice(SEED.length).map(function(l) {
+                    return [l.city, l.population, l.trails, l.areaSqMi, l.milesAdded5yr];
+                });
+                if (added.length)
+                    p.set("add", JSON.stringify(added));
                 p.set("hl", S.highlight);
                 p.set("bench", S.bench);
                 p.set("metric", S.metric);
@@ -2494,6 +2510,33 @@
                     p.set("chigh", $("cHigh").value);
                 history.replaceState(null, "", "?" + p.toString());
             } catch (e) {}
+        }
+
+        /* Reads the "add" list from a shared link. Anyone can edit a link, so every value is checked and
+           a bad entry is skipped; at most 20 cities are taken. */
+        function addSharedCities(json) {
+            var list;
+            try {
+                list = JSON.parse(json);
+            } catch (e) {
+                return;
+            }
+            if (!Array.isArray(list))
+                return;
+            var num = function(v) {
+                return typeof v === "number" && isFinite(v) && v >= 0 ? v : null;
+            };
+            list.slice(0, 20).forEach(function(a) {
+                if (!Array.isArray(a) || typeof a[0] !== "string" || !a[0].trim() || !num(a[1]) || !num(a[2]))
+                    return;
+                S.locs.push(enrich({
+                    city: a[0].trim().slice(0, 60),
+                    population: a[1],
+                    trails: a[2],
+                    areaSqMi: num(a[3]) || null,
+                    milesAdded5yr: num(a[4])
+                }));
+            });
         }
 
         function decodeURLState() {
@@ -2512,6 +2555,8 @@
                         });
                     });
                 }
+                if (p.has("add"))
+                    addSharedCities(p.get("add"));
                 if (p.has("hl") && S.locs.some(function(l) {
                     return l.city === p.get("hl");
                 }))
