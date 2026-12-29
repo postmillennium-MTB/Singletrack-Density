@@ -371,8 +371,8 @@ Related tools in the Post Millennium Renaissance (PMR) suite:
 
 ## License
 
-MIT License — free to use, adapt, and redistribute with attribution.
+© 2026 Post Millennium Renaissance. All rights reserved. Patent documents and third-party images are not covered.
 
-```
-Copyright (c) 2025–2026 Jon / Post Millennium Renaissance
-```
+Earlier copies: versions of this repository published before this notice were offered under the MIT License. Copies already obtained under that license keep the rights it gave them.
+
+Code, data, studies and images by others stay with their owners, under their own licenses. See [LICENSE](LICENSE).
